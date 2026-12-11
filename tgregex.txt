@@ -1,0 +1,164 @@
+Telegram Premium REGEX 
+
+Remove Sign Check:
+
+🌿 REGEX:
+\.method public static getCertificateSHA256Fingerprint\(\)Ljava/lang/String;\n    \.registers 3
+
+🌿 REPLACE:
+.method public static getCertificateSHA256Fingerprint()Ljava/lang/String;
+.registers 3
+
+const-string v0, "49C1522548EBACD46CE322B6FD47F6092BB745D0F88082145CAF35E14DCC38E1"
+
+    return-object v0
+Delete sponsor tracker:
+
+🌿 REGEX:
+\.method public isSponsored\(\)Z\s+\.registers \d+
+
+🌿 REPLACE:
+.method public isSponsored()Z
+    .registers 1
+
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+Unlock Premium:
+
+🌿 REGEX:
+iget-boolean (.*), (.*), Lorg/telegram/tgnet/TLRPC\$User;->premium:Z
+🌿 MAKE TRUE:
+const/4 v0, 0x1
+
+Remove screenshot restrictions:
+
+🌿 Regex:
+invoke-static \{([pv]\d+)}, Lorg/telegram/messenger/FlagSecureReason;->isSecuredNow\(Landroid/view/Window;\)Z\n\n    move-result ([pv]\d+)\n\n    const/16 (.*), 0x2000
+
+🌿 MAKE:
+0x2000 to 0x0
+
+🌿 REGEX:
+iget ([pv]\d+, [pv]\d+), Landroid/view/WindowManager\$LayoutParams;->flags:I\n\n    or-int/lit16 ([pv]\d+, [pv]\d+), 0x2000
+
+🌿 MAKE:
+0x2000 to 0x0
+
+Save stories button:
+
+🌿 REGEX:
+iget-boolean v\d, v\d, Lorg\/telegram\/tgnet\/tl\/TL_stories\$StoryItem;->noforwards:Z
+
+🌿 REPLACE:
+.method public allowScreenshots()Z
+    .registers 3
+
+    .line 4862
+    iget-object v0, p0, Lorg/telegram/ui/Stories/PeerStoriesView$StoryItemHolder;->uploadingStory:Lorg/telegram/ui/Stories/StoriesController$UploadingStory;
+
+    if-eqz v0, :cond_9
+
+    .line 4863
+    iget-object v0, v0, Lorg/telegram/ui/Stories/StoriesController$UploadingStory;->entry:Lorg/telegram/ui/Stories/recorder/StoryEntry;
+
+    iget-boolean v0, v0, Lorg/telegram/ui/Stories/recorder/StoryEntry;->allowScreenshots:Z
+
+    return v0
+
+    .line 4865
+    :cond_9
+    iget-object v0, p0, Lorg/telegram/ui/Stories/PeerStoriesView$StoryItemHolder;->storyItem:Lorg/telegram/tgnet/tl/TL_stories$StoryItem;
+
+    const/4 v1, 0x1
+
+    if-eqz v0, :cond_13
+
+    .line 4866
+    iget-boolean v0, v0, Lorg/telegram/tgnet/tl/TL_stories$StoryItem;->noforwards:Z
+
+    const/4 v0, 0x0
+
+    xor-int/2addr v0, v1
+
+    return v0
+
+    :cond_13
+    return v1
+.end method
+
+Enable forward & save on restricted groups/channel:
+
+🌿 REGEX:
+iget-boolean (.*), (.*), Lorg/telegram/tgnet/TLRPC\$Chat;->noforwards:Z
+🌿 MAKE (False):
+const/4 (1st), 0x0
+
+View once media in ghost mode:
+
+🌿 REGEX:
+iget (.*), (.*), Lorg/telegram/tgnet/TLRPC\$Message;->ttl:I
+🌿 REPLACE:
+iget ${GROUP1}, ${GROUP2}, Lorg/telegram/tgnet/TLRPC\$Message;->ttl:I
+
+    const/4 ${GROUP1}, 0x1
+Self-destruct timer photo in ghost mode:
+
+🌿 REGEX:
+iget (.*), (.*), Lorg/telegram/tgnet/TLRPC\$Message;->destroyTime:I
+
+🌿 REPLACE:
+iget ${GROUP1}, ${GROUP2}, Lorg/telegram/tgnet/TLRPC/$Message;->destroyTime:I
+
+    const/4 ${GROUP1}, 0x1
+Download Boost [DNS]:
+
+🌿 REGEX:
+"dns\.google\.com"
+
+🌿 REPLACE:
+"one.one.one.one"
+
+🌿 REGEX:
+"https://dns\.google\.com/resolve\?name="
+
+🌿 REPLACE:
+"https://1.1.1.1/dns-query?name="
+
+🌿 REGEX:
+"https://mozilla\.cloudflare-dns\.com/dns-query\?name="
+
+🌿 REPLACE:
+"https://1.1.1.1/dns-query?name="
+
+🌿 REGEX:
+\.method\s+private\s+updateParams\(\)V\s*\n\s*\.registers\s+\d+
+
+🌿 MAKE:
+const/high16 v0, 0x20000
+TO const/high16 v0, 0x80000
+
+Anti-delete media:
+
+🌿 REGEX:
+\.method private markMessagesAsDeletedInternal\(JLjava/util/ArrayList;ZZ\)Ljava/util/ArrayList;\n    \.registers 46
+
+🌿 REPLACE:
+.method private markMessagesAsDeletedInternal(JLjava/util/ArrayList;ZZ)Ljava/util/ArrayList;
+    .registers 6
+
+    const/4 v0, 0x0
+
+    return-object v0
+🌿 REGEX:
+\.method private markMessagesAsDeletedInternal\(JIZ\)Ljava/util/ArrayList;\n    \.registers 28
+
+🌿 REPLACE:
+.method private markMessagesAsDeletedInternal(JIZ)Ljava/util/ArrayList;
+    .registers 5
+
+    const/4 v0, 0x0
+
+    return-object v0
