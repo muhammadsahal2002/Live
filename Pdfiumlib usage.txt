@@ -1,0 +1,36 @@
+You use it through one class, PdfiumNative, which is already in your project. The .so files load automatically the first time the class is touched, so there's no extra setup in your Activity.
+Basic use
+// run on a background thread, never the UI thread
+long doc  = PdfiumNative.openFile(path, null);   // 0 = failed, see lastError()
+long page = PdfiumNative.loadPage(doc, 0);
+
+Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); // must be ARGB_8888
+PdfiumNative.renderBitmap(page, bmp, 0, 0, w, h, 0,
+        PdfiumNative.RENDER_ANNOT, false);
+
+long text = PdfiumNative.textOpen(page);
+int[] hits = PdfiumNative.search(text, "word", 0, 0);       // {start,count,...}
+float[] r = PdfiumNative.textRects(text, hits[0], hits[1]); // page coordinates
+PdfiumNative.addHighlight(page, r, 0x66FFEB3B, "my note");
+
+PdfiumNative.textClose(text);
+PdfiumNative.closePage(page);
+PdfiumNative.save(doc, newPath, 0);   // save to a new file, not the opened one
+PdfiumNative.closeDocument(doc);
+Rules to remember
+Close in this order: text, then page, then document.
+Page coordinates start at the bottom-left of the page. Use pageToDevice and deviceToPage to convert to and from screen pixels.
+After you add a highlight or ink, render the page again to see it.
+Every method is documented in the comments of PdfiumNative.java.
+What to tell me in a new chat
+A new chat won't remember any of this, so attach these files:
+PdfiumNative.java
+the Java files you want changed (for example MainActivity.java and PdfView.java)
+your build.sh
+Then paste something like this:
+I build Android apps in Termux (javac --release 8, no Gradle, give complete files).
+pdfium is already built: use PdfiumNative.java (package com.pdf.sahal.pdfium)
+exactly as attached - do not rename it or change its method signatures.
+The .so files are in libs/<abi>/ and build.sh bundles them.
+Task: <what you want, e.g. "add text search with highlights to PdfView.java">
+If the feature needs a native function that doesn't exist yet, add "also attach pdfium_jni.cpp and tell me what to add to it". Then you rebuild on GitHub and fetch the new .so files.
